@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ผลตรวจสุขภาพ 13 ปี · Sanchai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Red+Hat+Display:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, precise — a doctor's trend sheet, not a toy
+   IDEA: the hospital lab-result binder, re-drawn as 13 years of trend lines
+   PICTURE: large eGFR trend with the kidney-surgery marker and normal bands
+   COLOUR and TYPE: oxford blue band, white panels, magenta for out-of-range; Red Hat Display + IBM Plex Sans Thai
+   LAYOUT: title band → KPI row → tabs → small multiples sharing one time axis */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8ecf6);--mute:light-dark(#5b6785,#9aa6c4);
+--line:light-dark(#dde2ee,#22305a);--band:#0b1f4b;--hot:#e0115f;--ok:light-dark(#1f7a5a,#5fd3a6);--warn:light-dark(#b26a00,#f5b347);--blue:light-dark(#2456c9,#7aa2ff);--ref:light-dark(#e4f3ec,#123a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display","IBM Plex Sans Thai",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) 0 84px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:2px 0;color:#c9d3ee}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px;color:#dfe6f7}
+.back-home{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:6px 14px;border-radius:999px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.back-home:hover{background:rgb(255 255 255/.22)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:-62px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 6px 20px rgb(11 31 75/.12)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi .num{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;margin:4px 0}
+.kpi .tag{font-size:13px;font-weight:600}
+.high,.low{color:var(--hot)}.ok{color:var(--ok)}.watch{color:var(--warn)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:20px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center;font-size:15px}
+nav a[aria-current]{background:var(--band);color:#fff}
+:root[data-theme=dark] nav a[aria-current]{background:#2456c9}
+html{scroll-padding-top:72px}section{display:none;padding:24px 0 48px}section.on{display:block}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:8px 0 6px}
+h2+p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 20px}
+.al{background:var(--panel);border-radius:12px;padding:14px 16px;border-inline-start:5px solid var(--warn)}
+.al.r{border-color:var(--hot)}.al.g{border-color:var(--ok)}.al.b{border-color:var(--blue)}
+.al b{display:block;margin-bottom:2px}
+.al p{margin:0;font-size:15px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px 10px}
+.card h3{font-size:17px;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3 span{font-size:13px;color:var(--mute);font-weight:500;font-family:"IBM Plex Sans Thai",sans-serif}
+.fig{position:relative;min-height:220px}.fig.big{min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px "IBM Plex Sans Thai",sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--band);color:#fff;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td.high,td.low{background:light-dark(#fde8f0,#3a0f24);font-weight:600}
+td.watch{background:light-dark(#fff3dc,#3a2a0a)}
+td.bad{text-decoration:line-through;color:var(--mute)}
+tr.ev td{background:light-dark(#e9efff,#16265a)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.tgt td:nth-child(2),.tgt td:nth-child(3){font-variant-numeric:tabular-nums}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--panel);padding:16px;border-radius:14px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+button{font:600 15px "IBM Plex Sans Thai",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--band);color:#fff;cursor:pointer}
+:root[data-theme=dark] button{background:#2456c9}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.empty{text-align:center;padding:28px;color:var(--mute)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+ul.plan{margin:0;padding-inline-start:20px}ul.plan li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="back-home" href="../index.html">← กลับหน้าหลักครอบครัว</a>
+<h1>ผลตรวจสุขภาพ 13 ปี · Sanchai</h1>
+<p><i>ติดตามสุขภาพรายปี · Annual Health Monitor — 41 ครั้งตรวจ</i></p>
+<div class="meta"><span>📅 พ.ศ. 2556–2569 · 2013–2026</span><span>🏥 BCMS · PPOH · VHHC · SiPH</span><span>📍 ตรวจล่าสุด 17 พ.ย. 2569 (SiPH)</span></div>
+</div></header>
+<div class="wrap"><div class="kpis" id="kpis"></div></div>
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+<section id="overview">
+<h2>ภาพรวม: ไตคงที่หลังผ่าตัด น้ำตาลต้องเฝ้าดู</h2>
+<p>สรุปจากใบผลแล็บสะสม 41 ครั้ง สีชมพูคือเกินช่วงอ้างอิงของห้องแล็บ แถบเขียวในกราฟคือช่วงปกติ</p>
+<div class="alerts">
+<div class="al r"><b>🚨 น้ำตาลขณะอดอาหาร (FBS) สูงขึ้นช่วง 2566–2568</b><p>112 → 114 → 119 mg/dL เกินช่วงอ้างอิง 106 สามครั้งติด ล่าสุด 99 (มิ.ย. 69) ควรตรวจ HbA1c ซึ่งยังไม่มีในตาราง</p></div>
+<div class="al b"><b>🫘 ไต: eGFR ลดจาก ~85 เหลือ 66–74 หลังผ่าตัดไตขวา (ปี 2564)</b><p>ต่ำสุด 59 (ม.ค. 65) แล้วฟื้นและทรงตัวที่ 66–70 มา 3 ปี UACR 3.81 ไม่มีโปรตีนรั่ว</p></div>
+<div class="al g"><b>✅ ไขมันดีขึ้นชัดเจน</b><p>LDL ลดจาก 152 (2558) เหลือ 77 (2568–69) Cholesterol 141 อยู่ในเกณฑ์ HDL 47 เกิน 40</p></div>
+<div class="al"><b>⚡ ข้อมูลที่น่าจะพิมพ์ผิด 4 จุด</b><p>FBS = 0 (21/11/61), CRE 11.30 (11/12/65), BUN 112 (17/11/69), วันที่ 11/2/2564 อยู่ผิดลำดับ — ตัดออกจากกราฟแล้ว ดูในตาราง</p></div>
+</div>
+<div class="grid">
+<div class="card" style="grid-column:1/-1"><h3>eGFR การทำงานของไต <span>mL/min/1.73m² · เส้นประ = ผ่าตัดไตขวา</span></h3><div class="fig big" data-k="egfr"></div></div>
+<div class="card"><h3>FBS น้ำตาล <span>mg/dL · ปกติ 74–106</span></h3><div class="fig" data-k="fbs"></div></div>
+<div class="card"><h3>LDL <span>mg/dL · เป้า &lt;130</span></h3><div class="fig" data-k="ldl"></div></div>
+</div>
+</section>
+
+<section id="lipids">
+<h2>ไขมันและน้ำตาล Lipids · Glucose</h2>
+<p>LDL ลดลงครึ่งหนึ่งในรอบ 10 ปี Triglyceride ต่ำกว่า 100 ติดต่อกันตั้งแต่ปี 2566 ส่วน FBS คือค่าที่ต้องจับตา</p>
+<div class="grid">
+<div class="card"><h3>Cholesterol <span>mg/dL · &lt;200</span></h3><div class="fig" data-k="chol"></div></div>
+<div class="card"><h3>LDL <span>mg/dL · &lt;130</span></h3><div class="fig" data-k="ldl"></div></div>
+<div class="card"><h3>HDL <span>mg/dL · ≥40</span></h3><div class="fig" data-k="hdl"></div></div>
+<div class="card"><h3>Triglyceride <span>mg/dL · &lt;150</span></h3><div class="fig" data-k="tg"></div></div>
+<div class="card"><h3>FBS <span>mg/dL · 74–106</span></h3><div class="fig" data-k="fbs"></div></div>
+<div class="card"><h3>Uric acid <span>mg/dL · 3.5–8.5</span></h3><div class="fig" data-k="uric"></div></div>
+</div>
+</section>
+
+<section id="kidney">
+<h2>ไต Kidney</h2>
+<p>Creatinine ขยับจาก ~0.85 เป็น ~1.0–1.1 หลังผ่าตัดไตขวา ซึ่งเป็นไปตามคาดเมื่อเหลือไตข้างเดียว ค่าคงที่ ไม่ได้แย่ลงต่อเนื่อง</p>
+<div class="grid">
+<div class="card"><h3>eGFR <span>≥90 ปกติ · 60–89 ลดลงเล็กน้อย</span></h3><div class="fig" data-k="egfr"></div></div>
+<div class="card"><h3>Creatinine <span>mg/dL · 0.73–1.18</span></h3><div class="fig" data-k="cre"></div></div>
+<div class="card"><h3>BUN <span>mg/dL · 9–20</span></h3><div class="fig" data-k="bun"></div></div>
+<div class="card"><h3>ปัสสาวะ Urine <span>มิ.ย. 2569</span></h3><table class="tgt"><tr><td>Microalbumin (MIU)</td><td>0.50</td><td class="ok">ปกติ (0–2.9)</td></tr><tr><td>UACR</td><td>3.81</td><td class="ok">ปกติ (&lt;30)</td></tr></table><p class="note">ตรวจเพียงครั้งเดียว ควรตรวจซ้ำปีละครั้งเพื่อดูแนวโน้ม</p></div>
+</div>
+</section>
+
+<section id="liver">
+<h2>ตับ Liver</h2>
+<p>SGPT (ALT) เคยสูงช่วง 2557–2562 (สูงสุด 90 เทียบเกณฑ์เดิม 40) และกลับมาปกติตั้งแต่ปี 2563 ทุกครั้ง หมายเหตุ: แล็บเก่าใช้เกณฑ์บน 40–41 แล็บใหม่ใช้ 72</p>
+<div class="grid">
+<div class="card"><h3>SGPT / ALT <span>U/L · เกณฑ์เดิม 40</span></h3><div class="fig" data-k="alt"></div></div>
+<div class="card"><h3>SGOT / AST <span>U/L · 0–59</span></h3><div class="fig" data-k="ast"></div></div>
+<div class="card"><h3>ALP <span>U/L · 38–126</span></h3><div class="fig" data-k="alp"></div></div>
+</div>
+</section>
+
+<section id="lytes">
+<h2>เกลือแร่ และ PSA</h2>
+<p>Chloride 108–110 เกินเกณฑ์บน 107 เล็กน้อย 3 ครั้ง ค่าอื่นปกติ PSA ต่ำกว่า 1 ตลอด (เกณฑ์ &lt;4)</p>
+<div class="grid">
+<div class="card"><h3>Sodium <span>mmol/L · 136–145</span></h3><div class="fig" data-k="na"></div></div>
+<div class="card"><h3>Potassium <span>mmol/L · 3.5–4.5</span></h3><div class="fig" data-k="k"></div></div>
+<div class="card"><h3>Chloride <span>mmol/L · 98–107</span></h3><div class="fig" data-k="cl"></div></div>
+<div class="card"><h3>TCO2 <span>mmol/L · 22–29</span></h3><div class="fig" data-k="co2"></div></div>
+<div class="card"><h3>PSA total <span>ng/mL · &lt;4</span></h3><div class="fig" data-k="psa"></div></div>
+</div>
+</section>
+
+<section id="table">
+<h2>ตารางผลแล็บทั้งหมด 41 ครั้ง</h2>
+<p>ถอดจากใบผลแล็บ (แถว 26–66) ตัวเลขขีดฆ่าคือค่าที่น่าจะพิมพ์ผิด แถวสีฟ้าคือวันผ่าตัดไตขวา</p>
+<div class="legend"><span><i style="background:#fde8f0"></i>เกินช่วงอ้างอิง</span><span><i style="background:#fff3dc"></i>ควรเฝ้าระวัง</span><span><i style="background:#e9efff"></i>เหตุการณ์</span></div>
+<div class="scroll" style="max-height:70vh"><table id="tbl"></table></div>
+<div class="row"><button id="cpHist">📋 คัดลอก CSV ประวัติทั้งหมด</button></div>
+<p class="note">วาง CSV ใน Google Sheets: เปิดชีตใหม่ → คลิกเซลล์ A1 → วาง (Ctrl/⌘+V) → เลือก “แยกข้อความเป็นคอลัมน์”</p>
+</section>
+
+<section id="plan">
+<h2>แผนดูแลสุขภาพ Self-Care Plan</h2>
+<p>เป้าหมายด้านล่างเป็นค่าแนะนำทั่วไปเพื่อการติดตาม ไม่ใช่ค่าที่แพทย์สั่งเฉพาะบุคคล ควรปรึกษาแพทย์ผู้ดูแล</p>
+<div class="grid">
+<div class="card"><h3>🎯 เป้าหมาย เทียบค่าล่าสุด</h3><table class="tgt" id="tgt"></table></div>
+<div class="card"><h3>สิ่งที่ควรคุยกับแพทย์ครั้งหน้า</h3><ul class="plan">
+<li>ตรวจ <b>HbA1c</b> เพราะ FBS เคยสูง 112–119 ติดกัน 3 ครั้ง</li>
+<li>ยืนยันค่า <b>BUN 112</b> (17 พ.ย. 69) ว่าพิมพ์ผิดจาก 11.2 หรือไม่</li>
+<li>ติดตาม eGFR และ UACR ทุก 6–12 เดือน (มีไตข้างเดียว)</li>
+<li>ถามเรื่อง Chloride 108–110 ที่เกินเล็กน้อย</li></ul></div>
+<div class="card"><h3>ดูแลไตข้างเดียว</h3><ul class="plan">
+<li>เลี่ยงยาแก้ปวดกลุ่ม NSAIDs (เช่น ibuprofen) โดยไม่ปรึกษาแพทย์</li>
+<li>ดื่มน้ำพอเพียง ลดเค็ม คุมความดันให้ต่ำกว่า 130/80</li>
+<li>แจ้งทุกโรงพยาบาลว่าเคยผ่าตัดไตขวา ก่อนฉีดสารทึบรังสีหรือรับยาใหม่</li></ul></div>
+<div class="card"><h3>คุมน้ำตาลและไขมัน</h3><ul class="plan">
+<li>ลดข้าวขาว ขนมหวาน น้ำหวาน เพิ่มผักและโปรตีนไม่ติดมัน</li>
+<li>ออกกำลังกาย 150 นาที/สัปดาห์ เดินเร็วหลังอาหาร 10–15 นาที</li>
+<li>รักษา LDL ที่ทำได้ดีแล้ว (77) ต่อเนื่อง</li></ul></div>
+</div>
+</section>
+
+<section id="log">
+<h2>บันทึกสุขภาพประจำวัน Daily Log</h2>
+<p>จดค่าที่วัดเองที่บ้าน ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ใด คัดลอกเป็น CSV เพื่อนำไป Google Sheets ได้</p>
+<form id="f">
+<label>วันที่<input type="date" id="fd" required></label>
+<label>ความดันบน (Sys)<input type="number" id="fs" inputmode="numeric"></label>
+<label>ความดันล่าง (Dia)<input type="number" id="fdi" inputmode="numeric"></label>
+<label>น้ำตาล mg/dL<input type="number" id="fg" inputmode="numeric"></label>
+<label>น้ำหนัก kg<input type="number" step="0.1" id="fw" inputmode="decimal"></label>
+<label>ออกกำลังกาย นาที<input type="number" id="fe" inputmode="numeric"></label>
+<label style="grid-column:1/-1">หมายเหตุ<input id="fn"></label>
+<div class="row" style="grid-column:1/-1;margin:0"><button>+ บันทึก</button><button type="button" class="ghost" id="cpLog">📋 คัดลอก CSV</button><button type="button" class="ghost" id="clr">🗑 ล้างทั้งหมด</button></div>
+</form>
+<div class="scroll" style="margin-top:14px"><table id="logt"></table></div>
+</section>
+<p class="note" style="padding-bottom:28px">ข้อมูลถอดจากรูปถ่ายใบผลแล็บ อาจมีจุดที่อ่านคลาดเคลื่อน โปรดตรวจกับต้นฉบับ · หน้านี้ใช้เพื่อติดตามแนวโน้ม ไม่ใช่การวินิจฉัยโรค</p>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const C=['date','hosp','fbs','chol','tg','hdl','ldl','uric','bun','cre','egfr','ast','alt','alp','na','k','cl','co2','psa','miu','uacr'];
+const L={fbs:'FBS',chol:'CHOL',tg:'TRIG',hdl:'HDL',ldl:'LDL',uric:'URIC',bun:'BUN',cre:'CRE',egfr:'eGFR',ast:'SGOT',alt:'SGPT',alp:'ALK',na:'Na',k:'K',cl:'Cl',co2:'TCO2',psa:'PSA',miu:'MIU',uacr:'UACR'};
+const R={fbs:[74,106,100],chol:[0,199],tg:[0,149],hdl:[40,null],ldl:[0,130],uric:[3.5,8.5],bun:[9,20],cre:[0.73,1.18],egfr:[60,null,90],ast:[0,59],alt:[10,40],alp:[38,126],na:[136,145],k:[3.5,4.5],cl:[98,107],co2:[22,29],psa:[0,4],miu:[0,2.9],uacr:[0,30]};
+const _=null;
+// date, hosp, fbs,chol,tg,hdl,ldl,uric,bun,cre,egfr,ast,alt(/ref),alp,na,k,cl,co2,psa,miu,uacr
+const D=[
+['1/2/2556','BCMS',96,152,113,38,101,5,8,0.91,_,26,'49',83],
+['10/3/2557','PPOH',99,175,110,40,113,6.4,13,1.24,_,41,'66/40',60],
+['18/6/2557','PPOH',_,245,118,39,118],
+['7/5/2558','PPOH',104,222,172,40,150,7.1,9,1.16,_,45,'90/40',67],
+['15/6/2558','PPOH',100,222,153,39,152,_,9,1.25],
+['7/10/2558','PPOH',105,_,_,_,109,_,_,_,68.13,32,'58/40'],
+['1/6/2559','PPOH',103,_,_,_,93,_,_,_,_,33,'53/40'],
+['4/10/2559','PPOH',108.3,_,_,_,_,_,_,_,_,_,'50/40'],
+['1/2/2560','PPOH',106,_,_,_,97,_,10,1.05,71.03,41,'58/41'],
+['10/5/2560','PPOH',105,_,_,_,101,_,8.7,1.05,_,29,'41/41'],
+['22/8/2560','PPOH',108,_,_,_,_,_,11.9,1.02,73.08,36,'54/41'],
+['5/12/2560','PPOH',106,_,_,_,104,_,7,0.96,_,29,'39/41'],
+['6/3/2561','VHHC',92,157,131,49,98,5.7,12,0.91,83.9,41,'79/72'],
+['21/11/2561','VHHC',0,162,125,47,90,_,_,0.9,84.43,47,'67/72'],
+['13/3/2562','VHHC',104,156,117,41,92,_,_,_,84.43,46,'73/72',62],
+['30/10/2562','VHHC',99,_,_,_,_,_,_,0.89,84.23,36,'43/72'],
+['24/6/2563','VHHC',107,150,90,46,86,_,10,0.95,_,40,'51/72'],
+['18/6/2564','VHHC',_,_,_,_,_,_,13,0.86,84.03],
+['20/10/2564','VHHC',97,176,129,46,104,_,13,0.85,84.6,42,'40/72',40],
+['11/2/2564','SiPH',107,_,_,_,_,_,_,0.84,85.1,29,'37/72'],
+['11/12/2564','SiPH',_,_,_,_,_,_,9.9,0.98,74.6,_,'61.7/72'],
+['25/1/2565','SiPH',_,_,_,_,_,_,14.4,1.19,59],
+['23/2/2565','VHHC',_,_,_,_,_,_,16,1.1,64.9],
+['19/4/2565','SiPH',_,_,_,_,_,_,11.4,1.04,69.4],
+['7/12/2565','SiPH',_,_,_,_,_,_,11.9,0.99,73.7],
+['26/10/2565','VHHC',110,188,105,53,114,_,16,1.13,62.4,28,'26/72',68],
+['11/12/2565','SiPH',_,_,_,_,_,_,14.6,11.3,62.3,18,'20/72',56.7],
+['22/2/2566','VHHC',99,_,_,_,_,_,11,1.03,69.7],
+['6/5/2566','SiPH',_,_,_,_,_,_,13.1,1,72.3],
+['13/6/2566','VHHC',_,_,_,_,_,_,_,_,_,28,'33/72',61],
+['27/9/2566','VHHC',112,162,104,45,96,_,_,1.14,61.7,_,_,_,141,3.74,108,24],
+['30/4/2567','SiPH',_,_,_,_,_,_,12.1,0.97,74.5,_,_,_,_,_,_,_,0.98],
+['26/6/2567','VHHC',114,176,92,52,106,_,_,0.97,74.5,29,'25/72',_,142,3.57,107,24],
+['5/11/2567','SiPH',_,_,_,_,_,_,13.7,1.01,70.4,_,_,_,_,_,_,_,0.83],
+['26/2/2568','VHHC',119,169,95,48,102,_,13,1.02,69.6,_,_,_,142,3.75,110,23,0.84],
+['22/4/2568','SiPH',_,_,_,_,_,_,11.2,0.98,73,_,_,_,_,_,_,_,0],
+['22/10/2568','VHHC',104,143,93,47,77,_,_,1,70.8,33,'35/72',_,141,3.83,110,25],
+['17/11/2568','SiPH',_,_,_,_,_,_,14.3,1.06,66,_,_,_,_,_,_,_,0.95],
+['5/5/2569','SiPH',_,_,_,_,_,_,13.4,1.02,69.1,_,_,_,_,_,_,_,0],
+['17/6/2569','VHHC',99,141,87,47,77,_,_,1.12,66.41,38,'45/72',_,141,3.98,109,22,_,0.5,3.81],
+['17/11/2569','SiPH',_,_,_,_,_,_,112,1.04,67,_,_,_,_,_,_,_,0.87]];
+const BAD={'21/11/2561':['fbs'],'11/12/2565':['cre'],'17/11/2569':['bun'],'22/4/2568':['psa'],'5/5/2569':['psa']};
+const EVENT='11/2/2564';
+const rows=D.map(a=>{const o={};C.forEach((c,i)=>{o[c]=a[i]??null});
+ if(typeof o.alt==='string'){const [v,h]=o.alt.split('/');o.alt=+v;o.altHi=h?+h:null}
+ const [d,m,y]=o.date.split('/').map(Number);o.t=Date.UTC(y-543,m-1,d);o.bad=BAD[o.date]||[];return o});
+const st=(k,v,r)=>{const g=R[k];let hi=g[1];if(k==='alt'&&r&&r.altHi)hi=r.altHi;
+ if(g[0]!=null&&v<g[0])return k==='egfr'?'low':(k==='alt'?'ok':'low');
+ if(hi!=null&&v>hi)return 'high';if(g[2]!=null){if(k==='fbs'&&v>=g[2])return 'watch';if(k==='egfr'&&v<g[2])return 'watch'}return 'ok'};
+const TH={ok:'ปกติ',high:'สูงกว่าเกณฑ์',low:'ต่ำกว่าเกณฑ์',watch:'เฝ้าระวัง'};
+const valid=k=>rows.filter(r=>r[k]!=null&&!r.bad.includes(k));
+const thd=r=>{const [d,m,y]=r.date.split('/');return `${d} ${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]} ${y.slice(2)}`};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=(s,m)=>{try{navigator.clipboard.writeText(s).then(()=>toast(m),()=>toast('คัดลอกไม่ได้ในหน้าต่างนี้'))}catch(e){toast('คัดลอกไม่ได้ในหน้าต่างนี้')}};
+
+// KPIs
+const K=[['egfr','eGFR ไต',''],['cre','Creatinine',''],['fbs','FBS น้ำตาล',''],['ldl','LDL',''],['chol','Cholesterol',''],['tg','Triglyceride',''],['alt','SGPT ตับ',''],['psa','PSA','']];
+document.getElementById('kpis').innerHTML=K.map(([k,n])=>{const v=valid(k);const r=v[v.length-1];const s=st(k,r[k],r);
+ return `<div class="kpi"><small>${n} · ${thd(r)}</small><div class="num">${r[k]}</div><span class="tag ${s}">● ${TH[s]}</span></div>`}).join('');
+
+// tabs
+const T=[['overview','📊 ภาพรวม'],['lipids','💛 ไขมัน·น้ำตาล'],['kidney','🫘 ไต'],['liver','🫁 ตับ'],['lytes','🧂 เกลือแร่·PSA'],['table','📋 ตาราง'],['plan','💊 ดูแลตัวเอง'],['log','📝 บันทึก']];
+const tabs=document.getElementById('tabs');tabs.innerHTML=T.map(([id,n])=>`<a href="#${id}" data-id="${id}">${n}</a>`).join('');
+const show=()=>{const id=T.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'overview';
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+ tabs.querySelectorAll('a').forEach(a=>a.dataset.id===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.querySelectorAll('#'+id+' .fig').forEach(draw)};
+window.addEventListener('hashchange',show);
+
+// charts
+const t0=Date.UTC(2013,0,1),t1=Date.UTC(2027,0,1),SURG=Date.UTC(2021,10,15);
+function draw(el){const k=el.dataset.k;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const pts=valid(k);const g=R[k];const narrow=W<420;
+ const vals=pts.map(p=>p[k]);let lo=Math.min(...vals,g[0]??Infinity),hi=Math.max(...vals,g[1]??-Infinity);
+ if(k==='egfr'){lo=Math.min(lo,55);hi=95} if(g[0]===0&&k!=='psa')lo=Math.min(...vals)*0.8;
+ const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+ const m={l:40,r:narrow?14:44,t:12,b:24};const x=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r);const y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ let s='';const bl=g[0]!=null?Math.max(g[0],lo):lo,bh=g[1]!=null?Math.min(g[1],hi):hi;
+ if(k==='alt'){s+=`<rect x="${m.l}" y="${y(40)}" width="${x(Date.UTC(2018,0,1))-m.l}" height="${y(Math.max(10,lo))-y(40)}" fill="var(--ref)"/><rect x="${x(Date.UTC(2018,0,1))}" y="${y(Math.min(72,hi))}" width="${x(t1)-x(Date.UTC(2018,0,1))}" height="${y(Math.max(10,lo))-y(Math.min(72,hi))}" fill="var(--ref)"/>`}
+ else s+=`<rect x="${m.l}" y="${y(bh)}" width="${W-m.l-m.r}" height="${Math.max(0,y(bl)-y(bh))}" fill="var(--ref)"/>`;
+ for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${+v.toFixed(v<10?1:0)}</text>`}
+ for(let yr=2013;yr<=2026;yr+=narrow?4:2){s+=`<text x="${x(Date.UTC(yr,0,1))}" y="${H-6}" text-anchor="middle">${narrow?"'"+String(yr+543).slice(2):yr+543}</text>`}
+ if(['egfr','cre','bun'].includes(k)){s+=`<line x1="${x(SURG)}" x2="${x(SURG)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--blue)" stroke-dasharray="4 4"/>`;if(!narrow||el.classList.contains('big'))s+=`<text x="${x(SURG)-6}" y="${m.t+12}" text-anchor="end" style="fill:var(--blue)">ผ่าตัดไตขวา</text>`}
+ const sorted=[...pts].sort((a,b)=>a.t-b.t);
+ s+=`<path d="${sorted.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".55"/>`;
+ s+=sorted.map(p=>{const c=st(k,p[k],p);const col=c==='ok'?'var(--ok)':c==='watch'?'var(--warn)':'var(--hot)';
+  return `<circle cx="${x(p.t)}" cy="${y(p[k])}" r="${el.classList.contains('big')?5:4}" fill="${col}" stroke="var(--panel)" stroke-width="1.5"><title>${p.date} · ${L[k]} ${p[k]} (${p.hosp})</title></circle>`}).join('');
+ const last=pts[pts.length-1];if(!narrow)s+=`<text x="${x(last.t)+8}" y="${y(last[k])+4}" style="fill:var(--ink);font-weight:700">${last[k]}</text>`;
+ el.innerHTML=`<svg role="img" aria-label="${L[k]} trend">${s}</svg>`}
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+
+// table
+const tk=C.slice(2);
+document.getElementById('tbl').innerHTML=`<thead><tr><th>วันที่</th>${tk.map(k=>`<th>${L[k]}</th>`).join('')}<th>รพ.</th></tr></thead><tbody>`+
+ rows.map(r=>`<tr${r.date===EVENT?' class="ev" title="ผ่าตัดไตขวา"':''}><td>${r.date}${r.date===EVENT?' · ผ่าตัดไตขวา':''}</td>${tk.map(k=>{const v=r[k];if(v==null)return '<td></td>';
+  if(r.bad.includes(k))return `<td class="bad" title="น่าจะพิมพ์ผิด">${v}</td>`;const c=st(k,v,r);return `<td class="${c==='ok'?'':c}">${k==='alt'&&r.altHi?v+'<small>/'+r.altHi+'</small>':v}</td>`}).join('')}<td>${r.hosp}</td></tr>`).join('')+'</tbody>';
+const csvH=()=>['Date,Hospital,'+tk.map(k=>L[k]).join(','),...rows.map(r=>[r.date,r.hosp,...tk.map(k=>r[k]??'')].join(','))].join('\n');
+document.getElementById('cpHist').addEventListener('click',()=>copy(csvH(),'คัดลอก CSV 41 แถวแล้ว'));
+
+// targets
+const TG=[['ldl','LDL','<130'],['chol','Cholesterol','<200'],['hdl','HDL','≥40'],['tg','Triglyceride','<150'],['fbs','FBS','<100'],['egfr','eGFR','≥60 คงที่'],['uacr','UACR','<30'],['uric','Uric acid','<7.0']];
+document.getElementById('tgt').innerHTML='<tr><th>ค่า</th><th>เป้า</th><th>ล่าสุด</th></tr>'+TG.map(([k,n,t])=>{const v=valid(k);const r=v[v.length-1];
+ let c=st(k,r[k],r);if(k==='uric'&&r[k]>=7)c='watch';if(k==='egfr')c='watch';
+ return `<tr><td>${n}</td><td>${t}</td><td class="${c==='ok'?'':c}">${r[k]} <small>(${r.date.slice(-4)})</small></td></tr>`}).join('');
+
+// log
+const KEY='hds-log';let log=[];try{log=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LC=['date','sys','dia','glu','wt','ex','note'];
+const renderLog=()=>{const t=document.getElementById('logt');
+ if(!log.length){t.innerHTML='<tr><td class="empty" colspan="7">📊 ยังไม่มีข้อมูล · No entries yet</td></tr>';return}
+ t.innerHTML='<tr><th>วันที่</th><th>Sys</th><th>Dia</th><th>น้ำตาล</th><th>น้ำหนัก</th><th>ออกกำลัง</th><th>หมายเหตุ</th></tr>'+
+  log.map(e=>`<tr>${LC.map(k=>{let c='';if(k==='sys'&&e.sys>=130||k==='dia'&&e.dia>=85||k==='glu'&&e.glu>=100)c=' class="high"';return `<td${c}>${esc(e[k])}</td>`}).join('')}</tr>`).join('')};
+const fd=document.getElementById('fd');fd.value=new Date().toISOString().slice(0,10);
+document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();const g=id=>document.getElementById(id).value;
+ log.push({date:g('fd'),sys:g('fs'),dia:g('fdi'),glu:g('fg'),wt:g('fw'),ex:g('fe'),note:g('fn')});log.sort((a,b)=>a.date<b.date?1:-1);save();renderLog();
+ ['fs','fdi','fg','fw','fe','fn'].forEach(id=>document.getElementById(id).value='');toast('บันทึกแล้ว')});
+document.getElementById('cpLog').addEventListener('click',()=>copy(['Date,Systolic,Diastolic,Glucose,Weight,Exercise,Note',...log.map(e=>LC.map(k=>'"'+String(e[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n'),'คัดลอก CSV แล้ว'));
+let armed=false;document.getElementById('clr').addEventListener('click',ev=>{if(!armed){armed=true;ev.target.textContent='กดอีกครั้งเพื่อยืนยันล้าง';setTimeout(()=>{armed=false;ev.target.textContent='🗑 ล้างทั้งหมด'},3000);return}
+ log=[];save();renderLog();armed=false;ev.target.textContent='🗑 ล้างทั้งหมด';toast('ล้างข้อมูลแล้ว')});
+renderLog();show();
+}
+</script>
+</body>
+</html>

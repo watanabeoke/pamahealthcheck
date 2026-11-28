@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ผลตรวจเลือด Darunee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Red+Hat+Display:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, precise — a doctor's trend sheet, not a toy
+   IDEA: the hospital lab-result binder, re-drawn as 8 years of trend lines
+   PICTURE: large MCV trend sitting far below its normal band
+   COLOUR and TYPE: oxford blue band, white panels, magenta for out-of-range; Red Hat Display + IBM Plex Sans Thai
+   LAYOUT: title band → KPI row → tabs → small multiples sharing one time axis */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8ecf6);--mute:light-dark(#5b6785,#9aa6c4);
+--line:light-dark(#dde2ee,#22305a);--band:#0b1f4b;--hot:#e0115f;--ok:light-dark(#1f7a5a,#5fd3a6);--warn:light-dark(#b26a00,#f5b347);--blue:light-dark(#2456c9,#7aa2ff);--ref:light-dark(#e4f3ec,#123a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Red Hat Display","IBM Plex Sans Thai",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) 0 84px}
+header h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:2px 0;color:#c9d3ee}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px;color:#dfe6f7}
+.back-home{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:6px 14px;border-radius:999px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.back-home:hover{background:rgb(255 255 255/.22)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:-62px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:0 6px 20px rgb(11 31 75/.12)}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi .num{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;margin:4px 0}
+.kpi .tag{font-size:13px;font-weight:600}
+.high,.low{color:var(--hot)}.ok{color:var(--ok)}.watch{color:var(--warn)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:20px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center;font-size:15px}
+nav a[aria-current]{background:var(--band);color:#fff}
+:root[data-theme=dark] nav a[aria-current]{background:#2456c9}
+html{scroll-padding-top:72px}section{display:none;padding:24px 0 48px}section.on{display:block}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:8px 0 6px}
+h2+p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 20px}
+.al{background:var(--panel);border-radius:12px;padding:14px 16px;border-inline-start:5px solid var(--warn)}
+.al.r{border-color:var(--hot)}.al.g{border-color:var(--ok)}.al.b{border-color:var(--blue)}
+.al b{display:block;margin-bottom:2px}
+.al p{margin:0;font-size:15px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px 10px}
+.card h3{font-size:17px;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3 span{font-size:13px;color:var(--mute);font-weight:500;font-family:"IBM Plex Sans Thai",sans-serif}
+.fig{position:relative;min-height:220px}.fig.big{min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px "IBM Plex Sans Thai",sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--band);color:#fff;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td.high,td.low{background:light-dark(#fde8f0,#3a0f24);font-weight:600}
+td.watch{background:light-dark(#fff3dc,#3a2a0a)}
+td.bad{text-decoration:line-through;color:var(--mute)}
+tr.ev td{background:light-dark(#e9efff,#16265a)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.tgt td:nth-child(2),.tgt td:nth-child(3){font-variant-numeric:tabular-nums}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--panel);padding:16px;border-radius:14px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+button{font:600 15px "IBM Plex Sans Thai",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--band);color:#fff;cursor:pointer}
+:root[data-theme=dark] button{background:#2456c9}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.empty{text-align:center;padding:28px;color:var(--mute)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--band);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+ul.plan{margin:0;padding-inline-start:20px}ul.plan li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="back-home" href="../index.html">← กลับหน้าหลักครอบครัว</a>
+<h1>ผลตรวจเลือด 8 ปี · Darunee T.</h1>
+<p><i>ติดตามสุขภาพรายปี · Annual Health Monitor — 15 ครั้งตรวจ จาก 2 โรงพยาบาล</i></p>
+<div class="meta"><span>📅 ราว พ.ศ. 2562–2569</span><span>🏥 VCR (Dr. Subang) · SiPH</span><span>📍 ตรวจล่าสุด 18 พ.ย. 2569 (SiPH)</span></div>
+</div></header>
+<div class="wrap"><div class="kpis" id="kpis"></div></div>
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+<section id="overview">
+<h2>ภาพรวม: เม็ดเลือดแดงเล็กคงที่ตลอด 8 ปี น้ำตาลค่อนสูง</h2>
+<p>สรุปจากใบผลแล็บ 15 ครั้ง สีชมพูคือเกินช่วงอ้างอิงของห้องแล็บ แถบเขียวในกราฟคือช่วงปกติ จุดสี่เหลี่ยม = VCR จุดกลม = SiPH</p>
+<div class="alerts">
+<div class="al r"><b>🩸 เม็ดเลือดแดงเล็กและติดสีจาง (MCV 67–69, MCH 21)</b><p>ต่ำกว่าเกณฑ์ (80–97 / 27–34) ทุกครั้ง แต่จำนวนเม็ดเลือดแดงสูงค่อนบน 5.3–5.8 และ Hb 11.3–12.3 ทรงตัว รูปแบบนี้ (Mentzer ≈ 12.5) มักพบในพาหะธาลัสซีเมียมากกว่าภาวะขาดธาตุเหล็ก ควรให้แพทย์ยืนยันด้วย Hb typing / ferritin ถ้ายังไม่เคยตรวจ</p></div>
+<div class="al"><b>🍬 FBS 102–107 ทุกครั้งที่ตรวจ</b><p>อยู่ในช่วงน้ำตาลขณะอดอาหารค่อนสูง (100–125) มาตลอด และเกินเกณฑ์แล็บ 106 สองครั้ง (107 ในปี 2567 และ 2569) ควรตรวจ HbA1c</p></div>
+<div class="al g"><b>✅ HDL สูงมาก 66–84 · LDL ล่าสุด 96</b><p>Cholesterol เกิน 200 เกือบทุกครั้ง ส่วนหนึ่งเพราะ HDL (ไขมันดี) สูง ล่าสุดลงมาเหลือ 193 ไต eGFR 88–95 ปกติ</p></div>
+<div class="al b"><b>⚡ จุดที่ควรตรวจกับใบจริง</b><p>MCV 5.7 / 5.7 / 5.6 ในใบ SiPH 3 ครั้งแรก (น่าจะเป็น 67) และ BUN 107 (8 ก.ย. 69) ตัดออกจากกราฟแล้ว ใบไม่ได้ระบุปีหลายครั้ง Watanabe จึงประมาณปีจากลำดับ</p></div>
+</div>
+<div class="grid">
+<div class="card" style="grid-column:1/-1"><h3>MCV ขนาดเม็ดเลือดแดง <span>fL · ปกติ 80–97</span></h3><div class="fig big" data-k="mcv"></div></div>
+<div class="card"><h3>Hemoglobin <span>g/dL · 11.5–16.3</span></h3><div class="fig" data-k="hb"></div></div>
+<div class="card"><h3>FBS น้ำตาล <span>mg/dL · 74–106</span></h3><div class="fig" data-k="fbs"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>ประวัติจากกรอบท้ายใบ <span>อ่านได้บางส่วน — โปรดยืนยัน</span></h3>
+<table class="tgt"><tr><td>19 ก.ย. 2553</td><td style="text-align:left">ข้อความไม่ชัด</td></tr><tr><td>10 ต.ค. 2553</td><td style="text-align:left">เจาะไขกระดูก</td></tr><tr><td>14 พ.ย. 2553</td><td style="text-align:left">ข้อความไม่ชัด (ขึ้นต้น “คี…”)</td></tr><tr><td>30 ก.ย. 2557</td><td style="text-align:left">VCR Dr. Subang</td></tr></table>
+<p class="note">ถ้ามีประวัติโรคหรือการรักษาเดิม แพทย์ผู้ดูแลควรเป็นผู้แปลผล CBC ทั้งหมดร่วมกับประวัตินั้น</p></div>
+</section>
+
+<section id="rbc">
+<h2>เม็ดเลือดแดง Red Cells</h2>
+<p>จำนวนเม็ดเลือดแดงไม่น้อย แต่แต่ละเม็ดเล็ก (MCV) และมีฮีโมโกลบินต่อเม็ดน้อย (MCH) ค่าทั้งหมดนิ่งมาก ไม่ได้แย่ลงตามเวลา</p>
+<div class="grid">
+<div class="card"><h3>RBC <span>×10⁶/µL · 4.0–5.5</span></h3><div class="fig" data-k="rbc"></div></div>
+<div class="card"><h3>Hemoglobin <span>g/dL · 11.5–16.3</span></h3><div class="fig" data-k="hb"></div></div>
+<div class="card"><h3>Hematocrit <span>% · 36–40</span></h3><div class="fig" data-k="hct"></div></div>
+<div class="card"><h3>MCV <span>fL · 80–97</span></h3><div class="fig" data-k="mcv"></div></div>
+<div class="card"><h3>MCH <span>pg · 27–34</span></h3><div class="fig" data-k="mch"></div></div>
+<div class="card"><h3>MCHC <span>g/dL · 33–36</span></h3><div class="fig" data-k="mchc"></div></div>
+<div class="card"><h3>RDW <span>% · 11–16</span></h3><div class="fig" data-k="rdw"></div></div>
+<div class="card"><h3>Mentzer index (MCV ÷ RBC) <span>&lt;13 เข้าได้กับธาลัสซีเมีย</span></h3><div class="fig" data-k="mentzer"></div></div>
+</div>
+</section>
+
+<section id="wbc">
+<h2>เม็ดเลือดขาวและเกล็ดเลือด</h2>
+<p>เม็ดเลือดขาวและเกล็ดเลือดปกติทุกครั้ง Neutrophil เกิน 70% เล็กน้อยบางครั้ง (สูงสุด 74.7) ซึ่งมักไม่มีนัยสำคัญถ้าจำนวนรวมปกติ</p>
+<div class="grid">
+<div class="card"><h3>WBC <span>×10³/µL · 4.5–10</span></h3><div class="fig" data-k="wbc"></div></div>
+<div class="card"><h3>Platelet <span>×10³/µL · 130–400</span></h3><div class="fig" data-k="plt"></div></div>
+<div class="card"><h3>Neutrophil <span>% · 50–70</span></h3><div class="fig" data-k="ne"></div></div>
+<div class="card"><h3>Lymphocyte <span>% · 18–42</span></h3><div class="fig" data-k="ly"></div></div>
+<div class="card"><h3>Monocyte <span>% · 2–11</span></h3><div class="fig" data-k="mo"></div></div>
+<div class="card"><h3>Eosinophil <span>% · 1–5</span></h3><div class="fig" data-k="eo"></div></div>
+</div>
+</section>
+
+<section id="lipids">
+<h2>ไขมันและน้ำตาล Lipids · Glucose</h2>
+<p>HDL สูงเป็นจุดแข็ง LDL ส่วนใหญ่ต่ำกว่า 130 (ยกเว้น 133 ครั้งแรกที่ VCR) FBS ค่อนสูงอย่างสม่ำเสมอ</p>
+<div class="grid">
+<div class="card"><h3>Cholesterol <span>mg/dL · &lt;200</span></h3><div class="fig" data-k="chol"></div></div>
+<div class="card"><h3>LDL <span>mg/dL · &lt;130</span></h3><div class="fig" data-k="ldl"></div></div>
+<div class="card"><h3>HDL <span>mg/dL · ≥35 (สูงยิ่งดี)</span></h3><div class="fig" data-k="hdl"></div></div>
+<div class="card"><h3>Triglyceride <span>mg/dL · 35–160</span></h3><div class="fig" data-k="tg"></div></div>
+<div class="card"><h3>FBS <span>mg/dL · 74–106</span></h3><div class="fig" data-k="fbs"></div></div>
+</div>
+</section>
+
+<section id="kidney">
+<h2>ไต และ LDH</h2>
+<p>Creatinine 0.60–0.70 และ eGFR 88–95 ปกติ LDH เกินเกณฑ์เล็กน้อยครั้งเดียว (250 ใน ต.ค. 2567) แล้วกลับมาปกติ</p>
+<div class="grid">
+<div class="card"><h3>eGFR <span>mL/min/1.73m² · ≥90 ปกติ</span></h3><div class="fig" data-k="egfr"></div></div>
+<div class="card"><h3>Creatinine <span>mg/dL · 0.6–1.3</span></h3><div class="fig" data-k="cre"></div></div>
+<div class="card"><h3>LDH <span>U/L · 120–246</span></h3><div class="fig" data-k="ldh"></div></div>
+</div>
+</section>
+
+<section id="table">
+<h2>ตารางผลแล็บทั้งหมด 15 ครั้ง</h2>
+<p>คอลัมน์ “วันที่ในใบ” คือที่พิมพ์ไว้ ส่วนปีในวงเล็บ Watanabe ประมาณจากลำดับ (ใบระบุปีเฉพาะ 3 พ.ย. 68, 17 พ.ย. 68, 10 มี.ค. 69, 8 ก.ย. 69, 18 พ.ย. 69) ตัวขีดฆ่าคือค่าที่น่าจะพิมพ์ผิด</p>
+<div class="legend"><span><i style="background:#fde8f0"></i>นอกช่วงอ้างอิง</span><span><i style="background:#fff3dc"></i>ควรเฝ้าระวัง</span></div>
+<div class="scroll" style="max-height:70vh"><table id="tbl"></table></div>
+<div class="row"><button id="cpHist">📋 คัดลอก CSV ประวัติทั้งหมด</button></div>
+<p class="note">วาง CSV ใน Google Sheets: เปิดชีตใหม่ → คลิกเซลล์ A1 → วาง (Ctrl/⌘+V) → เลือก “แยกข้อความเป็นคอลัมน์”</p>
+</section>
+
+<section id="plan">
+<h2>แผนดูแลสุขภาพ Self-Care Plan</h2>
+<p>เป้าหมายด้านล่างเป็นค่าแนะนำทั่วไปเพื่อการติดตาม ไม่ใช่ค่าที่แพทย์สั่งเฉพาะบุคคล ควรปรึกษาแพทย์ผู้ดูแล</p>
+<div class="grid">
+<div class="card"><h3>🎯 เป้าหมาย เทียบค่าล่าสุด</h3><table class="tgt" id="tgt"></table></div>
+<div class="card"><h3>สิ่งที่ควรคุยกับแพทย์ครั้งหน้า</h3><ul class="plan">
+<li>เคยตรวจ <b>Hb typing</b> (ธาลัสซีเมีย) และ <b>ferritin</b> หรือยัง</li>
+<li>ตรวจ <b>HbA1c</b> เพราะ FBS 102–107 ทุกครั้ง</li>
+<li>ยืนยันค่า <b>BUN 107</b> (8 ก.ย. 69) ว่าพิมพ์ผิดหรือไม่</li>
+<li>ปีของการตรวจครั้งที่ใบไม่ได้ระบุ</li></ul></div>
+<div class="card"><h3>ถ้าเป็นพาหะธาลัสซีเมีย</h3><ul class="plan">
+<li>ไม่ควรกินธาตุเหล็กเสริมเองโดยไม่ได้ตรวจว่าขาดเหล็กจริง</li>
+<li>กินผักใบเขียว ถั่ว ไข่ ให้ได้โฟเลตพอ</li>
+<li>แจ้งญาติสายตรงให้พิจารณาตรวจคัดกรองด้วย</li></ul></div>
+<div class="card"><h3>คุมน้ำตาล รักษาไขมันดี</h3><ul class="plan">
+<li>ลดข้าวขาว ขนมหวาน เครื่องดื่มหวาน</li>
+<li>ออกกำลังกาย 150 นาที/สัปดาห์ ช่วยทั้งน้ำตาลและ HDL</li>
+<li>ตรวจไขมันและน้ำตาลซ้ำปีละครั้ง</li></ul></div>
+</div>
+</section>
+
+<section id="log">
+<h2>บันทึกสุขภาพประจำวัน Daily Log</h2>
+<p>จดค่าที่วัดเองที่บ้าน ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ใด คัดลอกเป็น CSV เพื่อนำไป Google Sheets ได้</p>
+<form id="f">
+<label>วันที่<input type="date" id="fd" required></label>
+<label>ความดันบน (Sys)<input type="number" id="fs" inputmode="numeric"></label>
+<label>ความดันล่าง (Dia)<input type="number" id="fdi" inputmode="numeric"></label>
+<label>น้ำตาล mg/dL<input type="number" id="fg" inputmode="numeric"></label>
+<label>น้ำหนัก kg<input type="number" step="0.1" id="fw" inputmode="decimal"></label>
+<label>ออกกำลังกาย นาที<input type="number" id="fe" inputmode="numeric"></label>
+<label style="grid-column:1/-1">หมายเหตุ<input id="fn"></label>
+<div class="row" style="grid-column:1/-1;margin:0"><button>+ บันทึก</button><button type="button" class="ghost" id="cpLog">📋 คัดลอก CSV</button><button type="button" class="ghost" id="clr">🗑 ล้างทั้งหมด</button></div>
+</form>
+<div class="scroll" style="margin-top:14px"><table id="logt"></table></div>
+</section>
+<p class="note" style="padding-bottom:28px">ข้อมูลถอดจากรูปถ่ายใบผลแล็บ อาจมีจุดที่อ่านคลาดเคลื่อน โปรดตรวจกับต้นฉบับ · หน้านี้ใช้เพื่อติดตามแนวโน้ม ไม่ใช่การวินิจฉัยโรค</p>
+</main>
+<div id="toast" role="status"></div>
+<script>
+{
+const KS=['wbc','rbc','hb','hct','mcv','mch','mchc','rdw','plt','mpv','ne','ly','mo','eo','ba','ldh','fbs','chol','tg','hdl','ldl','bun','cre','egfr'];
+const L={wbc:'WBC',rbc:'RBC',hb:'Hb',hct:'HCT',mcv:'MCV',mch:'MCH',mchc:'MCHC',rdw:'RDW',plt:'Platelet',mpv:'MPV',ne:'Ne%',ly:'Ly%',mo:'Mo%',eo:'Eo%',ba:'Ba%',ldh:'LDH',fbs:'FBS',chol:'CHOL',tg:'TRIG',hdl:'HDL',ldl:'LDL',bun:'BUN',cre:'CRE',egfr:'eGFR',mentzer:'Mentzer'};
+const R={wbc:[4.5,10],rbc:[4,5.5],hb:[11.5,16.3],hct:[36,40],mcv:[80,97],mch:[27,34],mchc:[33,36],rdw:[11,16],plt:[130,400],mpv:[null,null],ne:[50,70],ly:[18,42],mo:[2,11],eo:[1,5],ba:[0,2],ldh:[120,246],fbs:[74,106,100],chol:[null,199],tg:[35,160],hdl:[35,null],ldl:[null,130],bun:[7,18],cre:[0.6,1.3],egfr:[60,null,90],mentzer:[13,null]};
+const _=null;
+// printed, inferred d/m/BE, site, wbc rbc hb hct mcv mch mchc rdw plt mpv ne ly mo eo ba ldh fbs chol tg hdl ldl bun cre egfr
+const D=[
+['22.02','22/2/2562','SiPH',5.63,5.7,12,37.9,5.7,20.9,31.1,15.6,242,_,68.3,23.1,4.1,_,0.02,200,104,201,101,66,_,_,_,_],
+['14.02','14/2/2563','SiPH',5.58,5.7,11.8,39.3,5.7,21.1,30.5,15.5,233,_,69.5,22.4,4.5,_,0.02,_,103,216,113,74,_,_,0.61,95.44],
+['20.02','20/2/2564','SiPH',5.32,5.6,11.9,37.5,5.6,21.4,31.7,15.5,275,_,71.4,20.1,5.5,_,0.04,163,103,213,97,79,_,_,0.68,91.44],
+['12.02','12/2/2565','SiPH',4.55,5.6,11.8,38,68,21.1,31.1,15.6,263,_,69.6,22,5.1,2.9,0.04,185,102,210,111,74,_,_,0.65,92.16],
+['6.07','6/7/2566','VCR',5.55,5.3,11.7,36.1,68.2,22,32.3,15.7,271,_,59,31,8,2,_,206,_,231,85,81,133],
+['06.10','6/10/2566','SiPH',7.09,5.79,12.3,39.7,68.6,21.2,31,15.3,261,_,74.7,19.7,4.2,1.1,0.3,209,_,232,107,84,127,_,0.69,89.11],
+['26.12','26/12/2566','VCR',5.63,5.54,12,37.7,68.1,21.6,31.7,15.3,290,_,61,28,7,4],
+['01.24','1/4/2567','VCR',5.34,5.49,11.8,37.5,68.2,21.5,31.5,15.6,273,_,64,27,7,2,_,209,107,219,116,79,117,14,0.66,89.8],
+['29.08','29/8/2567','VCR',6.64,5.46,11.9,37.6,68.8,21.8,31.6,15.2,271,_,65,27,6,2,_,171,96,217,88,80,119],
+['03.10','3/10/2567','SiPH',5.9,5.5,11.3,37.4,68.1,20.6,30.2,16.1,262,_,66.7,24.1,5.8,3.1,0.3,250,_,207,115,84,108,_,0.7,_],
+['03.11 (2568)','3/11/2568','VCR',6.05,5.44,11.4,36.9,67.8,21,30.9,15.3,270,_,60,30,7,3,_,231,105,210,113,71,116],
+['17.11 (2568)','17/11/2568','SiPH',5.9,5.5,_,37,67.5,21.2,31.4,15.4,280,_,70.6,22.9,4.6,1.7,0.2,206,103,205,103,76,118,_,0.6,89.7],
+['10.03 (2569)','10/3/2569','VCR',6.09,5.65,11.9,38.8,68.6,21.1,30.7,15.5,270,8.9,63,27,7,3,_,195,106,222,118,70,128],
+['8.09 (2569)','8/9/2569','VCR',5.94,5.37,11.4,36.2,67.4,21.2,31.5,15.8,286,9.5,61,30,6,3,_,_,107,193,108,75,96,107,0.66,91.99],
+['18.11 (2569)','18/11/2569','SiPH',5.3,5.4,_,_,67.8,21.1,31.1,15.8,253,_,_,_,_,_,_,186,_,_,_,_,_,_,0.65,87.74]];
+const BAD={'22/2/2562':['mcv','mentzer'],'14/2/2563':['mcv','mentzer'],'20/2/2564':['mcv','mentzer'],'8/9/2569':['bun']};
+const rows=D.map(a=>{const o={pd:a[0],date:a[1],hosp:a[2]};KS.forEach((k,i)=>{o[k]=a[i+3]??null});
+ o.mentzer=o.mcv!=null&&o.rbc?+(o.mcv/o.rbc).toFixed(1):null;
+ const [d,m,y]=o.date.split('/').map(Number);o.t=Date.UTC(y-543,m-1,d);o.bad=BAD[o.date]||[];return o});
+const st=(k,v)=>{const g=R[k];if(k==='mentzer')return v<13?'watch':'ok';
+ if(g[0]!=null&&v<g[0])return 'low';if(g[1]!=null&&v>g[1])return 'high';
+ if(k==='fbs'&&v>=100)return 'watch';if(k==='egfr'&&v<90)return 'watch';return 'ok'};
+const TH={ok:'ปกติ',high:'สูงกว่าเกณฑ์',low:'ต่ำกว่าเกณฑ์',watch:'เฝ้าระวัง'};
+const valid=k=>rows.filter(r=>r[k]!=null&&!r.bad.includes(k));
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thd=r=>{const [d,m,y]=r.date.split('/');return `${d} ${MO[m-1]} ${y.slice(2)}`};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const copy=(s,m)=>{try{navigator.clipboard.writeText(s).then(()=>toast(m),()=>toast('คัดลอกไม่ได้ในหน้าต่างนี้'))}catch(e){toast('คัดลอกไม่ได้ในหน้าต่างนี้')}};
+
+const K=[['hb','Hemoglobin'],['mcv','MCV'],['rbc','RBC'],['plt','Platelet'],['fbs','FBS น้ำตาล'],['ldl','LDL'],['hdl','HDL'],['egfr','eGFR ไต']];
+document.getElementById('kpis').innerHTML=K.map(([k,n])=>{const v=valid(k);const r=v[v.length-1];const s=st(k,r[k]);
+ return `<div class="kpi"><small>${n} · ${thd(r)}</small><div class="num">${r[k]}</div><span class="tag ${s}">● ${TH[s]}</span></div>`}).join('');
+
+const T=[['overview','📊 ภาพรวม'],['rbc','🩸 เม็ดเลือดแดง'],['wbc','🧫 เม็ดเลือดขาว'],['lipids','💛 ไขมัน·น้ำตาล'],['kidney','🫘 ไต·LDH'],['table','📋 ตาราง'],['plan','💊 ดูแลตัวเอง'],['log','📝 บันทึก']];
+const tabs=document.getElementById('tabs');tabs.innerHTML=T.map(([id,n])=>`<a href="#${id}" data-id="${id}">${n}</a>`).join('');
+const show=()=>{const id=T.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'overview';
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+ tabs.querySelectorAll('a').forEach(a=>a.dataset.id===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.querySelectorAll('#'+id+' .fig').forEach(draw)};
+window.addEventListener('hashchange',show);
+
+const t0=Date.UTC(2018,9,1),t1=Date.UTC(2027,0,1);
+function draw(el){const k=el.dataset.k;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const pts=valid(k);const g=R[k];const narrow=W<420;const big=el.classList.contains('big');
+ const vals=pts.map(p=>p[k]);let lo=Math.min(...vals,g[0]??Infinity),hi=Math.max(...vals,g[1]??-Infinity);
+ if(k==='mentzer'){lo=Math.min(lo,10);hi=Math.max(hi,16)}if(k==='egfr')hi=Math.max(hi,100);
+ const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+ const m={l:40,r:narrow?14:44,t:12,b:24};const x=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r);const y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ let s='';const bl=g[0]!=null?Math.max(g[0],lo):lo,bh=g[1]!=null?Math.min(g[1],hi):hi;
+ if(k==='mentzer')s+=`<rect x="${m.l}" y="${y(Math.min(13,hi))}" width="${W-m.l-m.r}" height="${y(lo)-y(Math.min(13,hi))}" fill="light-dark(#fff3dc,#3a2a0a)"/><text x="${W-m.r-4}" y="${y(13)+14}" text-anchor="end">&lt;13 แนวธาลัสซีเมีย</text>`;
+ else if(g[0]!=null||g[1]!=null)s+=`<rect x="${m.l}" y="${y(bh)}" width="${W-m.l-m.r}" height="${Math.max(0,y(bl)-y(bh))}" fill="var(--ref)"/>`;
+ for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${+v.toFixed(v<20?1:0)}</text>`}
+ for(let yr=2019;yr<=2026;yr+=narrow?2:1){s+=`<text x="${x(Date.UTC(yr,6,1))}" y="${H-6}" text-anchor="middle">${narrow?"'"+String(yr+543).slice(2):yr+543}</text>`}
+ const sorted=[...pts].sort((a,b)=>a.t-b.t);
+ s+=`<path d="${sorted.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".5"/>`;
+ const r0=big?5:4;
+ s+=sorted.map(p=>{const c=st(k,p[k]);const col=c==='ok'?'var(--ok)':c==='watch'?'var(--warn)':'var(--hot)';const cx=x(p.t),cy=y(p[k]);
+  const tip=`<title>${p.pd} (${thd(p)}) · ${L[k]} ${p[k]} · ${p.hosp}</title>`;
+  return p.hosp==='VCR'?`<rect x="${cx-r0}" y="${cy-r0}" width="${2*r0}" height="${2*r0}" fill="${col}" stroke="var(--panel)" stroke-width="1.5">${tip}</rect>`:`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="${col}" stroke="var(--panel)" stroke-width="1.5">${tip}</circle>`}).join('');
+ const last=sorted[sorted.length-1];if(!narrow)s+=`<text x="${x(last.t)+9}" y="${y(last[k])+4}" style="fill:var(--ink);font-weight:700">${last[k]}</text>`;
+ el.innerHTML=`<svg role="img" aria-label="${L[k]} trend">${s}</svg>`}
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+
+const tk=[...KS.filter(k=>k!=='mpv'),'mentzer'];
+document.getElementById('tbl').innerHTML=`<thead><tr><th>วันที่ในใบ</th><th>รพ.</th>${tk.map(k=>`<th>${L[k]}</th>`).join('')}</tr></thead><tbody>`+
+ rows.map(r=>`<tr><td>${r.pd} <small>(${thd(r)})</small></td><td style="text-align:left">${r.hosp}</td>${tk.map(k=>{const v=r[k];if(v==null)return '<td></td>';
+  if(r.bad.includes(k))return `<td class="bad" title="น่าจะพิมพ์ผิด">${v}</td>`;const c=st(k,v);return `<td class="${c==='ok'?'':c}">${v}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+const csvH=()=>['Printed date,Inferred date (BE),Hospital,'+tk.map(k=>L[k]).join(','),...rows.map(r=>[r.pd,r.date,r.hosp,...tk.map(k=>r[k]??'')].join(','))].join('\n');
+document.getElementById('cpHist').addEventListener('click',()=>copy(csvH(),'คัดลอก CSV 15 แถวแล้ว'));
+
+const TG=[['hb','Hemoglobin','≥11.5'],['ldl','LDL','<130'],['chol','Cholesterol','<200'],['hdl','HDL','≥50 (ผู้หญิง)'],['tg','Triglyceride','<150'],['fbs','FBS','<100'],['egfr','eGFR','≥90'],['cre','Creatinine','0.6–1.3']];
+document.getElementById('tgt').innerHTML='<tr><th>ค่า</th><th>เป้า</th><th>ล่าสุด</th></tr>'+TG.map(([k,n,t])=>{const v=valid(k);const r=v[v.length-1];
+ const c=st(k,r[k]);return `<tr><td>${n}</td><td>${t}</td><td class="${c==='ok'?'':c}">${r[k]} <small>(${r.date.slice(-4)})</small></td></tr>`}).join('');
+
+const KEY='hds-log-darunee';let log=[];try{log=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LC=['date','sys','dia','glu','wt','ex','note'];
+const renderLog=()=>{const t=document.getElementById('logt');
+ if(!log.length){t.innerHTML='<tr><td class="empty" colspan="7">📊 ยังไม่มีข้อมูล · No entries yet</td></tr>';return}
+ t.innerHTML='<tr><th>วันที่</th><th>Sys</th><th>Dia</th><th>น้ำตาล</th><th>น้ำหนัก</th><th>ออกกำลัง</th><th>หมายเหตุ</th></tr>'+
+  log.map(e=>`<tr>${LC.map(k=>{let c='';if(k==='sys'&&e.sys>=130||k==='dia'&&e.dia>=85||k==='glu'&&e.glu>=100)c=' class="high"';return `<td${c}>${esc(e[k])}</td>`}).join('')}</tr>`).join('')};
+document.getElementById('fd').value=new Date().toISOString().slice(0,10);
+document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();const g=id=>document.getElementById(id).value;
+ log.push({date:g('fd'),sys:g('fs'),dia:g('fdi'),glu:g('fg'),wt:g('fw'),ex:g('fe'),note:g('fn')});log.sort((a,b)=>a.date<b.date?1:-1);save();renderLog();
+ ['fs','fdi','fg','fw','fe','fn'].forEach(id=>document.getElementById(id).value='');toast('บันทึกแล้ว')});
+document.getElementById('cpLog').addEventListener('click',()=>copy(['Date,Systolic,Diastolic,Glucose,Weight,Exercise,Note',...log.map(e=>LC.map(k=>'"'+String(e[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n'),'คัดลอก CSV แล้ว'));
+let armed=false;document.getElementById('clr').addEventListener('click',ev=>{if(!armed){armed=true;ev.target.textContent='กดอีกครั้งเพื่อยืนยันล้าง';setTimeout(()=>{armed=false;ev.target.textContent='🗑 ล้างทั้งหมด'},3000);return}
+ log=[];save();renderLog();armed=false;ev.target.textContent='🗑 ล้างทั้งหมด';toast('ล้างข้อมูลแล้ว')});
+renderLog();show();
+}
+</script>
+</body>
+</html>

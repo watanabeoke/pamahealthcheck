@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>บันทึกผลตรวจสุขภาพครอบครัว · Darunee &amp; Sanchai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Red+Hat+Display:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#eef1f7,#070f26);
+  --panel:light-dark(#ffffff,#0f1b3d);
+  --panel-alt:light-dark(#f6f8fc,#15244d);
+  --ink:light-dark(#0b1f4b,#e8ecf6);
+  --mute:light-dark(#5b6785,#9aa6c4);
+  --line:light-dark(#dde2ee,#22305a);
+  --band:#0b1f4b;
+  --hot:#e0115f;
+  --ok:light-dark(#1f7a5a,#5fd3a6);
+  --warn:light-dark(#b26a00,#f5b347);
+  --blue:light-dark(#2456c9,#7aa2ff);
+  --blue-bg:light-dark(#e9efff,#16265a);
+  --shadow:0 8px 26px light-dark(rgb(11 31 75 / .10), rgb(0 0 0 / .36));
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;
+  overflow-x:clip;
+}
+h1,h2,h3,.num{font-family:"Red Hat Display","IBM Plex Sans Thai",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+
+header{
+  background:linear-gradient(135deg,#0b1f4b 0%,#122b63 65%,#19387a 100%);
+  color:#fff;
+  padding:clamp(28px,4.5vw,52px) 0 88px;
+}
+.head-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:#a9c0f5;margin-bottom:8px;
+}
+header h1{font-size:clamp(30px,4.8vw,46px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:#c9d3ee;max-width:64ch;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px;color:#dfe6f7}
+.theme-btn{
+  background:rgb(255 255 255 / .12);color:#fff;
+  border:1px solid rgb(255 255 255 / .22);border-radius:999px;
+  padding:8px 14px;min-height:40px;font:600 14px "IBM Plex Sans Thai",sans-serif;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:background .18s ease;
+}
+.theme-btn:hover{background:rgb(255 255 255 / .22)}
+.theme-btn:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+
+.summary-row{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;margin-top:-54px;position:relative;z-index:2;
+}
+.stat{background:var(--panel);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat small{display:block;color:var(--mute);font-size:13px}
+.stat .num{font-size:clamp(24px,2.8vw,30px);font-weight:800;line-height:1.15;margin:4px 0 2px}
+.stat .sub{font-size:13px;color:var(--mute)}
+
+main{padding:28px 0 56px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.sec-head h2{font-size:clamp(22px,2.6vw,28px);margin:0;line-height:1.2}
+.sec-head p{margin:0;color:var(--mute);font-size:14px}
+
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;margin-bottom:28px}
+.profile-card{
+  background:var(--panel);border-radius:18px;border:1px solid var(--line);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.profile-card:hover{
+  transform:translateY(-3px);border-color:var(--blue);
+  box-shadow:0 14px 34px light-dark(rgb(11 31 75 / .14), rgb(0 0 0 / .48));
+}
+.card-top{
+  padding:20px 22px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+  background:var(--panel-alt);
+}
+.who{display:flex;align-items:center;gap:14px}
+.avatar{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  font-family:"Red Hat Display",sans-serif;font-weight:800;font-size:21px;color:#fff;flex:none;
+}
+.avatar.mama{background:linear-gradient(135deg,#c91860,#e0115f)}
+.avatar.papa{background:linear-gradient(135deg,#0b1f4b,#2456c9)}
+.who h3{margin:0 0 2px;font-size:clamp(21px,2.4vw,25px);line-height:1.15}
+.who .role{font-size:14px;color:var(--mute)}
+.badge{
+  flex:none;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;
+  background:var(--blue-bg);color:var(--blue);white-space:nowrap;
+}
+
+.card-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:16px;flex:1}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mute)}
+.headline{
+  margin:0;font-size:15px;padding:11px 14px;border-radius:11px;
+  background:var(--panel-alt);border-inline-start:4px solid var(--blue);
+}
+.headline.hot{border-inline-start-color:var(--hot)}
+.headline b{color:var(--ink)}
+
+.mini-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mk{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mk small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .num{font-size:21px;font-weight:800;line-height:1.2;margin:2px 0;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}
+.ok{color:var(--ok)}.watch{color:var(--warn)}.high,.low{color:var(--hot)}
+
+.points{margin:0;padding-inline-start:18px;font-size:14.5px;color:var(--mute);display:grid;gap:5px}
+.points strong{color:var(--ink)}
+
+.quick-links{display:flex;flex-wrap:wrap;gap:7px;padding-top:4px}
+.chip{
+  text-decoration:none;font-size:13px;font-weight:500;color:var(--ink);
+  background:var(--panel-alt);border:1px solid var(--line);border-radius:999px;
+  padding:5px 11px;transition:background .15s ease, border-color .15s ease, color .15s ease;
+}
+.chip:hover{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+
+.card-foot{margin-top:auto;padding-top:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cta{
+  flex:1;min-width:210px;text-decoration:none;background:var(--band);color:#fff;
+  font-weight:600;font-size:15.5px;padding:12px 18px;min-height:46px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .18s ease;
+}
+:root[data-theme="dark"] .cta{background:#2456c9}
+.cta:hover{background:#19387a}
+:root[data-theme="dark"] .cta:hover{background:#3467dc}
+.cta .arrow{transition:transform .18s ease}
+.cta:hover .arrow{transform:translateX(3px)}
+.log-pill{
+  font-size:12.5px;color:var(--mute);background:var(--panel-alt);
+  border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap;
+}
+
+.checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.check-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px 18px;border-inline-start:5px solid var(--blue);
+}
+.check-card.mama{border-inline-start-color:var(--hot)}
+.check-card.papa{border-inline-start-color:var(--blue)}
+.check-card h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.check-card h3 a{font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;font-family:"IBM Plex Sans Thai",sans-serif}
+.check-card h3 a:hover{text-decoration:underline}
+.check-card ul{margin:0;padding-inline-start:18px;font-size:14.5px;color:var(--mute);display:grid;gap:6px}
+.check-card b{color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:20px 0 32px;color:var(--mute);font-size:13px}
+footer .foot-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+@media (max-width:520px){
+  .mini-kpis{grid-template-columns:repeat(2,1fr)}
+  .card-top{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  .profile-card,.cta,.cta .arrow,.theme-btn,.chip{transition:none}
+  .profile-card:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <div>
+        <div class="eyebrow">Family Health Monitor · ศูนย์รวมผลตรวจสุขภาพ</div>
+        <h1>บันทึกผลตรวจสุขภาพครอบครัว</h1>
+        <p>รวมแนวโน้มผลตรวจเลือดและสุขภาพระยะยาวของ <b>คุณแม่ (Darunee T.)</b> และ <b>คุณพ่อ (Sanchai)</b> พร้อมกราฟแนวโน้ม ตารางผลแล็บทั้งหมด แผนดูแลสุขภาพ และบันทึกประจำวัน</p>
+        <div class="meta">
+          <span>👥 2 โปรไฟล์สุขภาพ</span>
+          <span>📋 56 ครั้งตรวจสะสม (15 + 41)</span>
+          <span>🏥 SiPH · VCR · VHHC · PPOH · BCMS</span>
+          <span>📍 อัปเดตล่าสุด พ.ย. 2569</span>
+        </div>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="สลับโหมดสี">🌓 สลับโหมดสี</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="summary-row">
+    <div class="stat">
+      <small>รายงานทั้งหมด</small>
+      <div class="num">2 รายงาน</div>
+      <div class="sub">Darunee T. · Sanchai</div>
+    </div>
+    <div class="stat">
+      <small>บันทึกผลแล็บสะสม</small>
+      <div class="num">56 ครั้ง</div>
+      <div class="sub">8 ปี (คุณแม่) · 13 ปี (คุณพ่อ)</div>
+    </div>
+    <div class="stat">
+      <small>ตรวจล่าสุด · คุณแม่</small>
+      <div class="num">18 พ.ย. 69</div>
+      <div class="sub">SiPH · CBC, LDH, ไต</div>
+    </div>
+    <div class="stat">
+      <small>ตรวจล่าสุด · คุณพ่อ</small>
+      <div class="num">17 พ.ย. 69</div>
+      <div class="sub">SiPH · ไต (eGFR 67), PSA</div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="sec-head">
+    <h2>เลือกดูรายงานผลตรวจสุขภาพ</h2>
+    <p>คลิกที่ปุ่มเปิดรายงาน หรือเลือกหมวดย่อยเพื่อข้ามไปยังแท็บที่ต้องการโดยตรง</p>
+  </div>
+
+  <div class="profiles">
+    <article class="profile-card">
+      <div class="card-top">
+        <div class="who">
+          <div class="avatar mama" aria-hidden="true">D</div>
+          <div>
+            <h3>คุณแม่ · Darunee T.</h3>
+            <div class="role">ผลตรวจเลือด 8 ปี · Annual Health Monitor</div>
+          </div>
+        </div>
+        <span class="badge">15 ครั้งตรวจ</span>
+      </div>
+
+      <div class="card-body">
+        <div class="card-meta">
+          <span>📅 ราว พ.ศ. 2562–2569</span>
+          <span>🏥 VCR (Dr. Subang) · SiPH</span>
+          <span>📍 ล่าสุด 18 พ.ย. 69</span>
+        </div>
+
+        <p class="headline hot">
+          <b>ภาพรวม:</b> เม็ดเลือดแดงเล็กคงที่ตลอด 8 ปี (MCV 67–69) และน้ำตาลขณะอดอาหารค่อนสูง (102–107) ส่วนไขมันดี HDL สูงมากและไตปกติ
+        </p>
+
+        <div class="mini-kpis">
+          <div class="mk">
+            <small>MCV · 18 พ.ย. 69</small>
+            <div class="num">67.8</div>
+            <span class="tag low">● ต่ำกว่าเกณฑ์</span>
+          </div>
+          <div class="mk">
+            <small>Hb · 8 ก.ย. 69</small>
+            <div class="num">11.4</div>
+            <span class="tag low">● ต่ำกว่าเกณฑ์</span>
+          </div>
+          <div class="mk">
+            <small>FBS · 8 ก.ย. 69</small>
+            <div class="num">107</div>
+            <span class="tag high">● สูงกว่าเกณฑ์</span>
+          </div>
+          <div class="mk">
+            <small>LDL · 8 ก.ย. 69</small>
+            <div class="num">96</div>
+            <span class="tag ok">● ปกติ</span>
+          </div>
+          <div class="mk">
+            <small>HDL · 8 ก.ย. 69</small>
+            <div class="num">75</div>
+            <span class="tag ok">● สูงมาก (ดี)</span>
+          </div>
+          <div class="mk">
+            <small>eGFR · 18 พ.ย. 69</small>
+            <div class="num">87.74</div>
+            <span class="tag watch">● เฝ้าระวัง</span>
+          </div>
+        </div>
+
+        <ul class="points">
+          <li><strong>เม็ดเลือดแดง:</strong> MCV 67–69, MCH ~21, Mentzer ≈ 12.5 คงที่ตลอด 8 ปี ควรยืนยันด้วย Hb typing / ferritin</li>
+          <li><strong>น้ำตาล &amp; ไขมัน:</strong> FBS 102–107 ทุกครั้ง (ควรตรวจ HbA1c) · Cholesterol ล่าสุดลดลงเหลือ 193, LDL 96</li>
+        </ul>
+
+        <div class="quick-links" aria-label="ทางลัดหมวดข้อมูล Darunee">
+          <a class="chip" href="./mama/index.html#overview">📊 ภาพรวม</a>
+          <a class="chip" href="./mama/index.html#rbc">🩸 เม็ดเลือดแดง</a>
+          <a class="chip" href="./mama/index.html#wbc">🧫 เม็ดเลือดขาว</a>
+          <a class="chip" href="./mama/index.html#lipids">💛 ไขมัน·น้ำตาล</a>
+          <a class="chip" href="./mama/index.html#kidney">🫘 ไต·LDH</a>
+          <a class="chip" href="./mama/index.html#table">📋 ตาราง 15 ครั้ง</a>
+          <a class="chip" href="./mama/index.html#plan">💊 ดูแลตัวเอง</a>
+          <a class="chip" href="./mama/index.html#log">📝 บันทึก</a>
+        </div>
+
+        <div class="card-foot">
+          <a class="cta" href="./mama/index.html">
+            เปิดรายงานผลตรวจเลือด Darunee <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="log-pill" id="log-mama">📝 บันทึก: 0 รายการ</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile-card">
+      <div class="card-top">
+        <div class="who">
+          <div class="avatar papa" aria-hidden="true">S</div>
+          <div>
+            <h3>คุณพ่อ · Sanchai</h3>
+            <div class="role">ผลตรวจสุขภาพ 13 ปี · Annual Health Monitor</div>
+          </div>
+        </div>
+        <span class="badge">41 ครั้งตรวจ</span>
+      </div>
+
+      <div class="card-body">
+        <div class="card-meta">
+          <span>📅 พ.ศ. 2556–2569 (2013–2026)</span>
+          <span>🏥 BCMS · PPOH · VHHC · SiPH</span>
+          <span>📍 ล่าสุด 17 พ.ย. 69</span>
+        </div>
+
+        <p class="headline">
+          <b>ภาพรวม:</b> การทำงานของไตทรงตัวดีหลังผ่าตัดไตขวา (eGFR 66–70 มา 3 ปี) ไขมันดีขึ้นชัดเจน (LDL เหลือ 77) น้ำตาลเคยสูงช่วง 2566–2568 ควรติดตาม
+        </p>
+
+        <div class="mini-kpis">
+          <div class="mk">
+            <small>eGFR · 17 พ.ย. 69</small>
+            <div class="num">67</div>
+            <span class="tag watch">● คงที่ (ไตข้างเดียว)</span>
+          </div>
+          <div class="mk">
+            <small>CRE · 17 พ.ย. 69</small>
+            <div class="num">1.04</div>
+            <span class="tag ok">● ปกติ</span>
+          </div>
+          <div class="mk">
+            <small>FBS · 17 มิ.ย. 69</small>
+            <div class="num">99</div>
+            <span class="tag ok">● ปกติ (เคยสูง 119)</span>
+          </div>
+          <div class="mk">
+            <small>LDL · 17 มิ.ย. 69</small>
+            <div class="num">77</div>
+            <span class="tag ok">● ดีมาก</span>
+          </div>
+          <div class="mk">
+            <small>CHOL · 17 มิ.ย. 69</small>
+            <div class="num">141</div>
+            <span class="tag ok">● ปกติ</span>
+          </div>
+          <div class="mk">
+            <small>PSA · 17 พ.ย. 69</small>
+            <div class="num">0.87</div>
+            <span class="tag ok">● ปกติ (&lt;4)</span>
+          </div>
+        </div>
+
+        <ul class="points">
+          <li><strong>ไต:</strong> หลังผ่าตัดไตขวา (ปี 2564) eGFR ทรงตัวที่ 66–70 และ UACR 3.81 ไม่มีโปรตีนรั่ว</li>
+          <li><strong>น้ำตาล &amp; ไขมัน:</strong> FBS เคยสูง 112–119 สามครั้งติด (ควรตรวจ HbA1c) · LDL ลดจาก 152 เหลือ 77</li>
+        </ul>
+
+        <div class="quick-links" aria-label="ทางลัดหมวดข้อมูล Sanchai">
+          <a class="chip" href="./papa/index.html#overview">📊 ภาพรวม</a>
+          <a class="chip" href="./papa/index.html#kidney">🫘 ไต</a>
+          <a class="chip" href="./papa/index.html#lipids">💛 ไขมัน·น้ำตาล</a>
+          <a class="chip" href="./papa/index.html#liver">🫁 ตับ</a>
+          <a class="chip" href="./papa/index.html#lytes">🧂 เกลือแร่·PSA</a>
+          <a class="chip" href="./papa/index.html#table">📋 ตาราง 41 ครั้ง</a>
+          <a class="chip" href="./papa/index.html#plan">💊 ดูแลตัวเอง</a>
+          <a class="chip" href="./papa/index.html#log">📝 บันทึก</a>
+        </div>
+
+        <div class="card-foot">
+          <a class="cta" href="./papa/index.html">
+            เปิดรายงานผลตรวจสุขภาพ 13 ปี Sanchai <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <span class="log-pill" id="log-papa">📝 บันทึก: 0 รายการ</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="sec-head">
+    <h2>รายการที่ควรคุยกับแพทย์ครั้งหน้า</h2>
+    <p>สรุปประเด็นสำคัญจากแผนดูแลสุขภาพของทั้งสองท่าน</p>
+  </div>
+
+  <div class="checklist-grid">
+    <div class="check-card mama">
+      <h3>
+        <span>คุณแม่ · Darunee T.</span>
+        <a href="./mama/index.html#plan">ดูแผนทั้งหมด →</a>
+      </h3>
+      <ul>
+        <li>สอบถามผลตรวจ <b>Hb typing</b> (ธาลัสซีเมีย) และ <b>ferritin</b></li>
+        <li>ขอตรวจ <b>HbA1c</b> เนื่องจาก FBS อยู่ในช่วง 102–107 ทุกครั้ง</li>
+        <li>ตรวจสอบค่า <b>BUN 107</b> (8 ก.ย. 69) และ MCV ใบเก่ากับต้นฉบับ</li>
+      </ul>
+    </div>
+
+    <div class="check-card papa">
+      <h3>
+        <span>คุณพ่อ · Sanchai</span>
+        <a href="./papa/index.html#plan">ดูแผนทั้งหมด →</a>
+      </h3>
+      <ul>
+        <li>ขอตรวจ <b>HbA1c</b> เนื่องจาก FBS เคยสูง 112–119 ติดกัน 3 ครั้ง</li>
+        <li>ยืนยันค่า <b>BUN 112</b> (17 พ.ย. 69) ว่าพิมพ์ผิดจาก 11.2 หรือไม่</li>
+        <li>ติดตาม <b>eGFR และ UACR</b> ทุก 6–12 เดือน และถามเรื่อง Chloride 108–110</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>หน้านี้ใช้เพื่อรวบรวมและติดตามแนวโน้มผลตรวจสุขภาพครอบครัว ไม่ใช่การวินิจฉัยโรค</span>
+    <span>Family Health Monitor · Darunee &amp; Sanchai</span>
+  </div>
+</footer>
+
+<script>
+{
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const THEME_KEY = 'hds-portal-theme';
+
+  const applyTheme = (mode) => {
+    if (mode === 'light' || mode === 'dark') {
+      root.setAttribute('data-theme', mode);
+      btn.textContent = mode === 'dark' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด';
+    } else {
+      root.removeAttribute('data-theme');
+      btn.textContent = '🌓 สลับโหมดสี';
+    }
+  };
+
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) applyTheme(saved);
+  } catch (e) {}
+
+  btn.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
+
+  const readCount = (key) => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(arr) ? arr.length : 0;
+    } catch (e) {
+      return 0;
+    }
+  };
+  document.getElementById('log-mama').textContent = `📝 บันทึก: ${readCount('hds-log-darunee')} รายการ`;
+  document.getElementById('log-papa').textContent = `📝 บันทึก: ${readCount('hds-log')} รายการ`;
+}
+</script>
+</body>
+</html>
